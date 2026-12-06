@@ -1,0 +1,99 @@
+# Evaluation Benchmark Questions for CodeLore AI
+# Based on actual architectural decisions in E:\LeadFlow CRM history
+
+questions:
+  - id: Q1
+    question: "Why was company.delete removed from lead deletion?"
+    expected_commit_hash_prefix: "87f9cdd"
+    expected_key_concepts:
+      - "company.delete"
+      - "lead deletion"
+      - "prisma.company.delete"
+      - "safe cleanup removed"
+    notes: "Commit 87f9cdd completely removed the automatic company deletion block from DELETE /api/v1/leads/[id]/route.ts"
+
+  - id: Q2
+    question: "Why was transaction timeout happening during lead deletion on serverless/PgBouncer, and how was it resolved?"
+    expected_commit_hash_prefix: "88a91fa"
+    expected_key_concepts:
+      - "transaction timeout"
+      - "PgBouncer"
+      - "serverless"
+      - "lead deletion"
+    notes: "Commit 88a91fa addressed PgBouncer serverless transaction timeouts during cascading lead deletion."
+
+  - id: Q3
+    question: "Why was three.min.js bundled locally instead of being loaded via an external CDN?"
+    expected_commit_hash_prefix: "f7176b5"
+    expected_key_concepts:
+      - "three.min.js"
+      - "CSP"
+      - "Content Security Policy"
+      - "3D hero visualization"
+    notes: "Commit f7176b5 bundled three.min.js locally to comply with CSP restrictions."
+
+  - id: Q4
+    question: "Why was the 3D milestone orbit speed slowed down on the hero landing page?"
+    expected_commit_hash_prefix: "e979f75"
+    expected_key_concepts:
+      - "milestone orbit speed"
+      - "smooth legibility"
+      - "hero visualization"
+    notes: "Commit e979f75 slowed down 3D orbit speed so that text/milestones remained legible during rotation."
+
+  - id: Q5
+    question: "Why does the PDF generator styling use @page margin zero?"
+    expected_commit_hash_prefix: "7378334"
+    expected_key_concepts:
+      - "@page"
+      - "margin zero"
+      - "suppress browser URL headers"
+      - "browser footers"
+    notes: "Commit 7378334 suppressed browser default URL headers and footers with @page { margin: 0 }."
+
+  - id: Q6
+    question: "Why was a standalone print view and serverless fallback implemented for PDF invoices?"
+    expected_commit_hash_prefix: "90b6900"
+    expected_key_concepts:
+      - "serverless fallback"
+      - "Vercel deployment"
+      - "standalone print view"
+    notes: "Commit 90b6900 added resilient fallback and standalone print view to ensure PDF generation works in Vercel serverless environments."
+
+  - id: Q7
+    question: "Why was LeadFinderProvider wrapped in the root layout with a default context?"
+    expected_commit_hash_prefix: "4e2744b"
+    expected_key_concepts:
+      - "LeadFinderProvider"
+      - "root layout"
+      - "static prerendering"
+      - "build failure"
+    notes: "Commit 4e2744b wrapped LeadFinderProvider in root layout to provide safe default context for static prerendering."
+
+  - id: Q8
+    question: "Why did AI Copilot redesign its layout and switch to dynamic RAG limits?"
+    expected_commit_hash_prefix: "0477b96"
+    expected_key_concepts:
+      - "response truncation"
+      - "dynamic RAG limits"
+      - "markdown tables"
+      - "copilot layout"
+    notes: "Commit 0477b96 resolved AI response truncation with dynamic RAG limits and markdown formatting."
+
+  - id: Q9
+    question: "Why was instant optimistic drawer opening and in-memory client caching added to leads?"
+    expected_commit_hash_prefix: "2bc89e7"
+    expected_key_concepts:
+      - "optimistic drawer open"
+      - "in-memory client caching"
+      - "parallelized backend queries"
+    notes: "Commit 2bc89e7 made drawer open instantly without waiting for backend roundtrips."
+
+  - id: Q10
+    question: "Why was the thunder emoji and n8n card badge removed from the leads view?"
+    expected_commit_hash_prefix: "be61f95"
+    expected_key_concepts:
+      - "remove thunder emoji"
+      - "hide n8n card badge"
+      - "remove webhook override"
+    notes: "Commit be61f95 cleaned up visual clutter in the leads interface."
