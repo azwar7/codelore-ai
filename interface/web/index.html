@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeLore AI — Unified Graph RAG Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=20261201">
+
+</head>
+
+<body>
+  <!-- ================= TOP NAVIGATION BAR (PHASE 2 MOCKUP ALIGNED) ================= -->
+  <header id="top-navbar">
+    <div class="top-nav-left">
+      <div class="top-logo" onclick="switchView('chat')">
+        <div class="top-logo-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="5" r="3"></circle>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <circle cx="6" cy="19" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="12" y1="12" x2="6" y2="16"></line>
+            <line x1="12" y1="12" x2="18" y2="16"></line>
+          </svg>
+        </div>
+        <span class="top-logo-text">CodeLore AI</span>
+      </div>
+
+      <div class="top-repo-picker" title="Active Repository and Branch">
+        <span class="repo-status-dot"></span>
+        <span class="top-repo-name">Repository</span>
+        <span class="top-repo-meta">/main &middot; <span id="top-commit-count">0</span> commits, <span
+            id="top-func-count">0</span> functions, <span id="top-file-count">0</span> files</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          style="color:var(--text-muted);">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <div class="top-nav-center">
+      <div class="view-switcher-pill">
+        <button class="view-tab-btn active" id="tab-btn-chat" onclick="switchView('chat')" title="Chat">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="tab-label">Chat</span>
+        </button>
+        <button class="view-tab-btn" id="tab-btn-split" onclick="switchView('split')" title="Split">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+          </svg>
+          <span class="tab-label">Split</span>
+        </button>
+        <button class="view-tab-btn" id="tab-btn-graph" onclick="switchView('graph')" title="Knowledge Graph">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="18" cy="18" r="3"></circle>
+            <path d="M6 9v12M18 9a9 9 0 00-9-9"></path>
+          </svg>
+          <span class="tab-label">Knowledge Graph</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="top-nav-right">
+      <div class="search-box-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="top-search-input" placeholder="Search" autocomplete="off">
+        <span class="search-kbd">/</span>
+      </div>
+      <button class="top-btn-hotspots" onclick="openHotspotsModal()" title="View Code Hotspots">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z">
+          </path>
+        </svg>
+        Hotspots
+      </button>
+      <button class="btn-icon" id="btn-settings" onclick="openSettingsModal()" title="Workspace Settings" style="width:28px; height:28px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="app-container">
+    <!-- ================= VIEW 1: DEDICATED AI CHAT VIEW (PHASE 2 WORKSPACE) ================= -->
+    <div id="view-chat" class="view-section">
+      <!-- 1. LEFT INQUIRY SIDEBAR -->
+      <aside id="chat-sidebar">
+        <!-- New Inquiry Action -->
+        <div class="sidebar-top-action">
+          <button class="btn-new-inquiry" onclick="startNewSession()" title="Start New Inquiry">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New chat</span>
+          </button>
+          <button class="btn-sidebar-toggle" onclick="toggleSidebar()" title="Collapse / Expand Sidebar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Scrollable Inquiries History List (Segmented by Date) -->
+        <div id="sidebar-inquiries-list" class="sidebar-inquiries-list">
+          <!-- Dynamically populated by JS into TODAY, YESTERDAY, PREVIOUS 7 DAYS -->
+        </div>
+
+      </aside>
+
+      <!-- 2. MAIN CHAT WORKSPACE AREA -->
+      <main id="chat-main-area">
+        <!-- Sub-header Context Bar -->
+        <div class="chat-context-bar">
+          <div class="context-bar-left">
+            <span class="context-branch">Branch: <strong>main</strong></span>
+          </div>
+          <div class="context-bar-right">
+            <span class="context-meta"><strong id="context-commits-count">0</strong> commits indexed</span>
+          </div>
+        </div>
+
+        <!-- Chat Messages Scroll Container -->
+        <div id="messages-container">
+          <!-- Default Welcome Hero -->
+          <div class="welcome-card" id="welcome-card">
+            <div class="welcome-title">Ask about this repository</div>
+            <div class="suggested-chips" id="suggested-chips-container"></div>
+          </div>
+        </div>
+
+        <!-- Active Selected Node Context Banner (Graph to AI) -->
+        <div id="active-node-banner">
+          <div class="active-node-info">
+            <span class="active-node-badge" id="active-node-badge">NODE</span>
+            <span class="active-node-label" id="active-node-label">Selected Node</span>
+          </div>
+          <div class="active-node-prompts">
+            <span class="prompt-chip" onclick="askAboutSelected('Why was this modified?')">Why modified?</span>
+            <span class="prompt-chip" onclick="askAboutSelected('Explain its history and author')">History &amp;
+              Dev</span>
+          </div>
+          <button class="active-node-close" onclick="clearSelectedNodeContext()" title="Clear Context">&times;</button>
+        </div>
+
+        <!-- Bottom Composer Area -->
+        <div class="chat-composer-container">
+          <!-- Quick Questions Row -->
+          <div class="quick-questions-row">
+            <span class="quick-label">Quick questions:</span>
+            <div class="quick-chips">
+              <button class="quick-chip-btn"
+                onclick="askPreset('Show causal flow to Head for the recent lead changes')">Show causal flow to
+                Head</button>
+              <button class="quick-chip-btn"
+                onclick="askPreset('Who authored cascade delete and why was company.delete removed?')">Who authored
+                cascade delete?</button>
+              <button class="quick-chip-btn"
+                onclick="askPreset('Which files have the highest bug density and revision frequency?')">Highest bug
+                density files</button>
+            </div>
+          </div>
+
+          <!-- Rounded Input Box Row -->
+          <div class="chat-input-wrapper">
+            <div class="input-box-row">
+              <textarea id="chat-textarea"
+                placeholder='Ask a question about git history, files, or symbols (e.g. "Why was commit 81 made?")...'
+                rows="1"></textarea>
+            </div>
+            <div class="input-bottom-row">
+              <div class="input-tip-left">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>Tip: Click any node in graph to analyze in chat</span>
+              </div>
+              <div class="input-actions-right">
+                <span class="kbd-tip">Shift + Enter for newline</span>
+                <button class="btn-send-coral" id="btn-send" onclick="sendUserMessage()" title="Send">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div><!-- /#view-chat -->
+
+    <!-- ================= DRAGGABLE SPLIT GUTTER (PHASE 4) ================= -->
+    <div id="split-gutter" title="Drag to resize split view">
+      <div class="split-gutter-handle"></div>
+    </div>
+
+    <!-- ================= VIEW 2: DEDICATED FULL KNOWLEDGE GRAPH VIEW ================= -->
+    <div id="view-graph" class="view-section">
+      <!-- GRAPH VISUALIZATION PANEL -->
+      <div id="graph-panel">
+        <div class="bg-grid"></div>
+
+        <!-- Header Toolbar -->
+        <div class="graph-header">
+          <div class="graph-header-left">
+            <span class="graph-title-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="18" cy="18" r="3"></circle>
+                <path d="M6 9v12M18 9a9 9 0 00-9-9"></path>
+              </svg>
+              Knowledge Graph
+            </span>
+
+            <div class="stats-pills">
+              <div class="stat-pill"><span class="stat-dot commits"></span> <span id="stat-commits">0</span> Commits
+              </div>
+              <div class="stat-pill"><span class="stat-dot functions"></span> <span id="stat-functions">0</span>
+                Functions</div>
+              <div class="stat-pill"><span class="stat-dot files"></span> <span id="stat-files">0</span> Files</div>
+              <div class="stat-pill"><span class="stat-dot devs"></span> <span id="stat-devs">0</span> Devs</div>
+            </div>
+          </div>
+
+          <div class="search-wrapper">
+            <input type="text" id="graph-search" class="search-input" placeholder="Search commit, function, file..."
+              autocomplete="off">
+            <span class="search-kbd">/</span>
+            <div id="search-dropdown" class="search-dropdown"></div>
+          </div>
+
+          <div class="view-actions-right">
+            <button class="tm-btn" onclick="switchView('chat')" title="Back to AI Architect Chat">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              Ask AI Architect
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Sub-Toolbar -->
+        <div class="toolbar">
+          <div class="filters-left">
+            <span
+              style="color:var(--text-muted); font-size:10px; font-weight:600; text-transform:uppercase;">Layers:</span>
+            <label class="filter-checkbox"><input type="checkbox" id="flt-commit" checked onchange="applyFilters()">
+              Commits</label>
+            <label class="filter-checkbox"><input type="checkbox" id="flt-func" checked onchange="applyFilters()">
+              Functions</label>
+            <label class="filter-checkbox"><input type="checkbox" id="flt-file" checked onchange="applyFilters()">
+              Files</label>
+            <label class="filter-checkbox"><input type="checkbox" id="flt-dev" checked onchange="applyFilters()">
+              Developers</label>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button class="tm-btn" id="btn-reset-isolation" onclick="resetDimming(); if(network) network.fit({ animation: { duration: 350 } });"
+              style="padding:2px 8px; font-size:10px;" title="Unhide all nodes and show entire graph">Show All Nodes</button>
+            <button class="tm-btn" id="btn-minimap" onclick="toggleMinimap()"
+              style="padding:2px 8px; font-size:10px;">Radar Minimap</button>
+          </div>
+        </div>
+
+        <!-- Graph Canvas Area -->
+        <div class="graph-canvas-area" id="network-container">
+          <div id="network-canvas"></div>
+
+          <!-- Legend HUD (Top Left) -->
+          <div class="legend-hud">
+            <span class="legend-title">Relationships</span>
+            <div class="legend-item"><span class="legend-line precedes"></span> PRECEDES</div>
+            <div class="legend-item"><span class="legend-line modified"></span> MODIFIED</div>
+            <div class="legend-item"><span class="legend-line contains"></span> CONTAINS</div>
+            <div class="legend-item"><span class="legend-line authored"></span> AUTHORED</div>
+          </div>
+
+          <!-- Zoom HUD (Bottom Left) -->
+          <div class="zoom-hud">
+            <button class="zoom-hud-btn" onclick="zoomIn()" title="Zoom In">+</button>
+            <button class="zoom-hud-btn" onclick="zoomOut()" title="Zoom Out">&minus;</button>
+            <button class="zoom-hud-btn" onclick="zoomFit()" title="Fit View">&#x2922;</button>
+          </div>
+
+          <!-- Minimap HUD (Bottom Right) -->
+          <div class="minimap-hud" id="minimap-hud">
+            <div class="minimap-header">
+              <span>Radar Minimap</span>
+              <span style="cursor:pointer;" onclick="toggleMinimap()">&times;</span>
+            </div>
+            <canvas id="minimap-canvas" width="190" height="110"></canvas>
+          </div>
+
+          <!-- Contextual Side Inspector (Slide-In Right) -->
+          <div id="inspector">
+            <div class="inspector-header">
+              <div>
+                <span class="active-node-badge" id="insp-badge">NODE</span>
+                <div class="inspector-title" id="insp-title">Selected Node Details</div>
+              </div>
+              <button class="inspector-close" onclick="closeInspector()">&times;</button>
+            </div>
+            <div class="meta-card" id="insp-meta-card"></div>
+            <div style="font-size:11px; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">
+              Connected Graph Nodes (<span id="conn-count-badge">0</span>)
+            </div>
+            <div class="conn-tags-list" id="insp-conns"></div>
+            <div style="margin-top:14px; display:flex; gap:6px;">
+              <button class="tm-btn" style="flex:1; justify-content:center;"
+                onclick="askAboutSelected('Explain why this node was introduced')">
+                Ask AI About This
+              </button>
+            </div>
+          </div>
+
+          <!-- Time Machine Timeline Dock -->
+          <div class="timeline-dock" id="timeline-dock">
+            <div class="timeline-top-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="tm-badge" id="tm-badge-num">COMMIT 1 OF 1</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent-secondary);"
+                  id="tm-badge-hash">[0000000]</span>
+                <span style="color:var(--text-muted); font-size:10px; font-family:'JetBrains Mono',monospace;"
+                  id="tm-badge-date"></span>
+              </div>
+              <button class="tm-btn" style="padding:2px 6px; font-size:10px;" onclick="toggleTimelineCollapse()"
+                id="tm-collapse-btn">&#x25BE;</button>
+            </div>
+            <div class="timeline-expanded-content">
+              <div class="tm-summary" id="tm-badge-msg">Commit message overview</div>
+              <div class="timeline-controls-row" style="margin-top:6px;">
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <button class="tm-btn" onclick="stepCommit(-1)">&larr; Prev</button>
+                  <button class="tm-btn tm-btn-play" id="btn-play" onclick="togglePlay()">&#x25B6; Play</button>
+                  <button class="tm-btn" onclick="stepCommit(1)">Next &rarr;</button>
+                </div>
+                <div style="flex:1; margin:0 12px;">
+                  <input type="range" class="tm-range" id="time-slider" min="0" max="0" value="0"
+                    oninput="onScrub(this.value)">
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <label
+                    style="font-size:10px; color:var(--text-muted); display:flex; align-items:center; gap:4px; cursor:pointer;">
+                    <input type="checkbox" id="chk-follow" checked style="accent-color:var(--accent-primary);"> Follow
+                    Cam
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#view-graph -->
+  </div><!-- /#app-container -->
+
+  <!-- ================= WORKSPACE SETTINGS MODAL ================= -->
+  <div id="settings-modal-overlay" class="modal-overlay" onclick="if (event.target === this) closeSettingsModal()">
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="settings-modal-header">
+        <div>
+          <h2 id="settings-modal-title">Workspace Settings</h2>
+          <p class="settings-modal-subtitle">Environment configuration and workspace preferences</p>
+        </div>
+        <button class="inspector-close" onclick="closeSettingsModal()" title="Close (Esc)">&times;</button>
+      </div>
+
+      <div class="settings-modal-body">
+        <div class="settings-section">
+          <div class="settings-section-title">Active Environment</div>
+          <div class="settings-info-grid">
+            <div class="settings-info-row">
+              <span class="settings-info-label">Repository</span>
+              <span class="settings-info-val" id="set-repo-path">—</span>
+            </div>
+            <div class="settings-info-row">
+              <span class="settings-info-label">Model Provider</span>
+              <span class="settings-info-val" id="set-provider-model">—</span>
+            </div>
+            <div class="settings-info-row">
+              <span class="settings-info-label">Graph Index</span>
+              <span class="settings-info-val" id="set-graph-counts">—</span>
+            </div>
+            <div class="settings-info-row">
+              <span class="settings-info-label">Retrieval Bounds</span>
+              <span class="settings-info-val" id="set-retrieval-bounds">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Workspace Preferences</div>
+          <div class="settings-control-row">
+            <div>
+              <div class="settings-control-label">Default startup view</div>
+              <div class="settings-control-desc">Initial layout when opening CodeLore</div>
+            </div>
+            <select id="pref-default-view" class="settings-select" onchange="saveWorkspacePref('defaultView', this.value)">
+              <option value="chat">Chat</option>
+              <option value="split">Split View</option>
+              <option value="graph">Knowledge Graph</option>
+            </select>
+          </div>
+
+          <div class="settings-control-row">
+            <div>
+              <div class="settings-control-label">Auto-open Split View on Explore</div>
+              <div class="settings-control-desc">Show chat and graph side-by-side when exploring nodes</div>
+            </div>
+            <label class="settings-checkbox-wrap">
+              <input type="checkbox" id="pref-auto-split" checked onchange="saveWorkspacePref('autoSplitOnExplore', this.checked)">
+            </label>
+          </div>
+
+          <div class="settings-control-row">
+            <div>
+              <div class="settings-control-label">Graph actions</div>
+              <div class="settings-control-desc">Reset node visibility or re-fit the graph viewport</div>
+            </div>
+            <button class="tm-btn" onclick="resetDimming(); zoomFit(); closeSettingsModal();">Reset &amp; Fit Graph</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Keyboard Shortcuts</div>
+          <div class="settings-kbd-grid">
+            <div class="settings-kbd-item"><span>Chat View</span><kbd>Ctrl/Cmd + 1</kbd></div>
+            <div class="settings-kbd-item"><span>Graph View</span><kbd>Ctrl/Cmd + 2</kbd></div>
+            <div class="settings-kbd-item"><span>Split View</span><kbd>Ctrl/Cmd + 3</kbd></div>
+            <div class="settings-kbd-item"><span>Cycle Views</span><kbd>G</kbd></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20261201"></script>
+</body>
+
+</html>
